@@ -52,8 +52,8 @@ React 19, TypeScript, Vite, `vite-plugin-pwa` (Workbox) and Vitest. Styling is p
 Needs Node 20.19 or newer.
 
 ```bash
-git clone https://github.com/robert-dominic/assembly-endgame-ts.git
-cd assembly-endgame-ts
+git clone https://github.com/robert-dominic/playbox.git
+cd playbox
 npm install
 npm run dev       # development server
 npm test          # unit tests
