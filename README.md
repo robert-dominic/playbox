@@ -2,6 +2,8 @@
 
 26 mini games in one box. Playbox is a fast, installable web app for quick games, on your own, against the computer, or with a friend on the same device. There are no accounts, ads or servers. Everything runs in the browser and works offline.
 
+**[Play it now](https://theplaybox.vercel.app/)**
+
 ![The Playbox hub](public/screenshots/hub-wide.png)
 
 | Hub | Game | Two players | Result |
@@ -81,6 +83,7 @@ To add a game, create a component that calls `finish()` from `useGame()` when a 
 
 `npm run build` produces a static site in `dist/` that runs on Netlify, Vercel, Cloudflare Pages, GitHub Pages or any file host.
 
+- The canonical and social preview tags in `index.html` hold the live address. Update them if you host it elsewhere.
 - Asset paths are relative and routes use the URL hash, so subfolders work and no rewrite rules are needed.
 - Installing and offline play need HTTPS (`localhost` is exempt).
 - Serve `sw.js` and `index.html` with `Cache-Control: no-cache` so updates arrive promptly. Files in `assets/` are hashed and can be cached forever.
