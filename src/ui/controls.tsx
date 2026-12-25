@@ -4,6 +4,7 @@ import { play } from '../lib/sound'
 import { useGame, useOpponent, useOption } from '../platform/context'
 import type { Option } from '../platform/types'
 import { Icon, type IconName } from './Icon'
+import { Select } from './Select'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'accent' | 'solid' | 'plain'
@@ -62,17 +63,8 @@ export function Segmented({ label, options, value, onChange }: SegmentedProps) {
 export function OptionPicker({ name, label, options, fallback }: { name: string; label: string; options: readonly Option[]; fallback: string }) {
   const { value, set, locked } = useOption(name, fallback)
   if (locked) return null
-  if (options.length > 4) {
-    return (
-      <label className="select">
-        <span>{label}</span>
-        <select value={value} onChange={(event) => set(event.target.value)}>
-          {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-        </select>
-      </label>
-    )
-  }
-  return <Segmented label={label} options={options} value={value} onChange={set} />
+  const Picker = options.length > 4 ? Select : Segmented
+  return <Picker label={label} options={options} value={value} onChange={set} />
 }
 
 const OPPONENTS: readonly Option[] = [{ value: 'friend', label: 'Two players' }, { value: 'computer', label: 'Vs computer' }]
