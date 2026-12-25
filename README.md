@@ -88,3 +88,7 @@ To add a game, create a component that calls `finish()` from `useGame()` when a 
 ## Credits
 
 Wordbox's guess list is derived from the [SCOWL](http://wordlist.aspell.net/) word lists. Fonts are Unbounded and Onest, both under the SIL Open Font License.
+
+## License
+
+[MIT](LICENSE) © Robert Dominic
