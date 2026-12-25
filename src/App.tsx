@@ -1,92 +1,73 @@
-import {useState} from "react"
-import {languages} from "./languages"
-import {getRandomWord} from "./utils"
+import { useEffect } from 'react'
+import { useRoute } from './lib/router'
+import { useSave } from './lib/store'
+import { GamePage } from './platform/GamePage'
+import { challengeFor } from './platform/daily'
+import { dayKey } from './lib/date'
+import { findGame } from './platform/games'
+import { DailyPage } from './pages/Daily'
+import { Hub } from './pages/Hub'
+import { Missing } from './pages/Missing'
+import { Profile } from './pages/Profile'
+import { Settings } from './pages/Settings'
+import { Avatar } from './ui/Avatar'
+import { Icon, type IconName } from './ui/Icon'
+import { Logo } from './ui/Logo'
+import { Toasts } from './ui/Toasts'
+import { UpdatePrompt } from './ui/UpdatePrompt'
 
-import ConfettiContainer from "./components/ConfettiContainer"
-import Header from './components/Header'
-import GameStatus from "./components/GameStatus";
-import LanguageChips from "./components/LanguageChips";
-import WordLetters from "./components/WordLetters";
-import AriaLiveStatus from "./components/AriaLiveStatus"
-import Keyboard from "./components/Keyboard";
-import NewGameButton from "./components/NewGameButton";
+const TABS: readonly { page: string; label: string; icon: IconName }[] = [
+  { page: 'hub', label: 'Games', icon: 'home' },
+  { page: 'daily', label: 'Daily', icon: 'calendar' },
+  { page: 'profile', label: 'Profile', icon: 'user' },
+  { page: 'settings', label: 'Settings', icon: 'sliders' },
+]
 
-export default function AssemblyEndgame() {
-    // State values
-    const [currentWord, setCurrentWord] = useState<string>(():string => getRandomWord())
-    const [guessedLetters, setGuessedLetters] = useState<string[]>([])
+const PAGES = { hub: Hub, daily: DailyPage, profile: Profile, settings: Settings } as const
 
+const isPage = (page: string): page is keyof typeof PAGES => page in PAGES
 
-    // Derived values
-    const numGuessesLeft:number = languages.length - 1
-    const wrongGuessCount:number =
-        guessedLetters.filter((letter:string):boolean => !currentWord.includes(letter)).length
-    const isGameWon:boolean =
-        currentWord.split("").every((letter:string):boolean => guessedLetters.includes(letter))
-    const isGameLost:boolean = wrongGuessCount >= numGuessesLeft
-    const isGameOver:boolean = isGameWon || isGameLost
-    const lastGuessedLetter:string = guessedLetters[guessedLetters.length - 1]
-    const isLastGuessIncorrect: boolean = Boolean (lastGuessedLetter) && !currentWord.includes(lastGuessedLetter)
+export default function App() {
+  const route = useRoute()
+  const avatar = useSave((save) => save.profile.avatar)
+  const playing = route.page === 'play' ? findGame(route.id) : route.page === 'challenge' ? findGame(challengeFor(dayKey()).game) : undefined
 
-    // Static values
-    const alphabet = "abcdefghijklmnopqrstuvwxyz"
+  const title = playing?.title ?? TABS.find((tab) => tab.page === route.page && tab.page !== 'hub')?.label
+  useEffect(() => {
+    document.title = title ? `${title} · Playbox` : 'Playbox'
+  }, [title])
 
-    function addGuessedLetter(letter:string):void {
-        setGuessedLetters((prevLetters:string[]):string[] =>
-            prevLetters.includes(letter) ?
-                prevLetters :
-                [...prevLetters, letter]
-        )
-    }
-
-    function startNewGame():void {
-        setCurrentWord(getRandomWord())
-        setGuessedLetters([])
-    }
-
+  if (playing) {
     return (
-        <main>
-            <ConfettiContainer isGameWon={isGameWon}/>
-            <Header/>
-
-            <GameStatus
-                isGameWon={isGameWon}
-                isGameLost={isGameLost}
-                isGameOver={isGameOver}
-                isLastGuessIncorrect={isLastGuessIncorrect}
-                wrongGuessCount={wrongGuessCount}
-            />
-
-            <LanguageChips
-                languages={languages}
-                wrongGuessCount={wrongGuessCount}
-            />
-
-            <WordLetters
-                currentWord={currentWord}
-                guessedLetters={guessedLetters}
-                isGameLost={isGameLost}
-            />
-
-            <AriaLiveStatus
-                currentWord={currentWord}
-                lastGuessedLetter={lastGuessedLetter}
-                guessedLetters={guessedLetters}
-                numGuessesLeft={numGuessesLeft}
-            />
-
-            <Keyboard
-                alphabet={alphabet}
-                guessedLetters={guessedLetters}
-                currentWord={currentWord}
-                isGameOver={isGameOver}
-                addGuessedLetter={addGuessedLetter}
-            />
-
-            <NewGameButton
-                isGameOver={isGameOver}
-                startNewGame={startNewGame}
-            />
-        </main>
+      <>
+        <GamePage key={`${route.page}/${playing.id}`} game={playing} daily={route.page === 'challenge'} />
+        <Toasts />
+        <UpdatePrompt />
+      </>
     )
+  }
+
+  const Page = isPage(route.page) ? PAGES[route.page] : Missing
+  return (
+    <>
+      <a className="skip" href="#main" onClick={(event) => {
+        event.preventDefault()
+        document.getElementById('main')?.focus()
+      }}>Skip to content</a>
+      <header className="top">
+        <a href="#/" className="top__logo" aria-label="Playbox home"><Logo /></a>
+        <nav className="tabs" aria-label="Main">
+          {TABS.map((tab) => (
+            <a key={tab.page} href={tab.page === 'hub' ? '#/' : `#/${tab.page}`} aria-current={route.page === tab.page ? 'page' : undefined}>
+              {tab.page === 'profile' ? <Avatar index={avatar} size={24} /> : <Icon name={tab.icon} />}
+              <span>{tab.label}</span>
+            </a>
+          ))}
+        </nav>
+      </header>
+      <main id="main" tabIndex={-1} className="page"><Page /></main>
+      <Toasts />
+      <UpdatePrompt />
+    </>
+  )
 }
