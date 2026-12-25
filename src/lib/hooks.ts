@@ -9,6 +9,17 @@ export function useLatest<Args extends unknown[], R>(handler: (...args: Args) =>
   return useCallback((...args: Args) => ref.current(...args), [])
 }
 
+const kept = new Map<string, unknown>()
+
+/** useState that remembers its value after the page closes, until the app reloads. */
+export function useKeptState<T>(key: string, initial: T) {
+  const [value, setValue] = useState(() => (kept.has(key) ? (kept.get(key) as T) : initial))
+  useEffect(() => {
+    kept.set(key, value)
+  }, [key, value])
+  return [value, setValue] as const
+}
+
 /** Window-level key handling that stays out of the way of form fields and dialogs. */
 export function useKeys(handler: (key: string, event: KeyboardEvent) => void) {
   const latest = useLatest(handler)
@@ -16,7 +27,7 @@ export function useKeys(handler: (key: string, event: KeyboardEvent) => void) {
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return
       if (document.querySelector('dialog[open]')) return
-      if (event.target instanceof HTMLElement && event.target.closest('input:not([type=range]), textarea, select')) return
+      if (event.target instanceof HTMLElement && event.target.closest('input:not([type=range]), textarea')) return
       latest(event.key.length === 1 ? event.key.toLowerCase() : event.key, event)
     }
     window.addEventListener('keydown', onKey)

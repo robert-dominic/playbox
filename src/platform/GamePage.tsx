@@ -2,6 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSPr
 import { dayKey } from '../lib/date'
 import { useTimeouts } from '../lib/hooks'
 import { randomSeed } from '../lib/rng'
+import { goBack } from '../lib/router'
 import { play } from '../lib/sound'
 import { markRecent, toggleFavourite, useSave } from '../lib/store'
 import { Confetti } from '../ui/Confetti'
@@ -80,7 +81,7 @@ export function GamePage({ game, daily }: { game: GameDef; daily: boolean }) {
   return (
     <main id="main" tabIndex={-1} className="play" style={{ '--accent': game.accent, '--on-accent': game.ink } as CSSProperties}>
       <header className="play__bar">
-        <a href={daily ? '#/daily' : '#/'} className="icon-btn" aria-label="Back"><Icon name="back" /></a>
+        <a href={daily ? '#/daily' : '#/'} className="icon-btn" aria-label="Back" onClick={goBack}><Icon name="back" /></a>
         <Cover id={game.id} className="play__cover" />
         <div className="play__title">
           <h1>{game.title}</h1>

@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { dayKey, dayNumber, keyFromNumber } from '../lib/date'
+import { useKeptState } from '../lib/hooks'
 import { useInstall } from '../lib/install'
 import { useSave } from '../lib/store'
 import { Cover } from '../platform/Cover'
@@ -77,14 +78,22 @@ function DailyCard({ today }: { today: string }) {
 }
 
 export function Hub() {
-  const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<Filter>('all')
+  const [query, setQuery] = useKeptState('hub/query', '')
+  const [filter, setFilter] = useKeptState<Filter>('hub/filter', 'all')
   const recent = useSave((save) => save.recent)
   const favourites = useSave((save) => save.favourites)
   const install = useInstall()
   const today = dayKey()
   const trimmed = query.trim()
   const results = useMemo(() => GAMES.filter((game) => matches(game, trimmed, filter)), [trimmed, filter])
+
+  // Coming back with a filter on, its chip may be off the side of the row.
+  const chips = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = chips.current
+    const chip = row?.querySelector('[aria-pressed="true"]')
+    if (row && chip) row.scrollLeft += chip.getBoundingClientRect().right - row.getBoundingClientRect().right + 16
+  }, [])
 
   return (
     <>
@@ -110,7 +119,7 @@ export function Hub() {
           <h2>{trimmed ? `Results for “${trimmed}”` : 'All games'}</h2>
           {install && !trimmed && <Button icon="download" onClick={install}>Install Playbox</Button>}
         </div>
-        <div className="chips" role="group" aria-label="Filter by category">
+        <div ref={chips} className="chips" role="group" aria-label="Filter by category">
           {[{ id: 'all' as const, label: 'All' }, ...CATEGORIES].map((category) => (
             <button key={category.id} type="button" aria-pressed={filter === category.id} onClick={() => setFilter(category.id)}>
               {category.label}
