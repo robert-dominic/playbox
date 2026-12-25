@@ -1,0 +1,256 @@
+@font-face {
+  font-family: 'Unbounded Variable';
+  src: url('@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Onest Variable';
+  src: url('@fontsource-variable/onest/files/onest-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* The interface stays neutral. Colour belongs to the games. */
+:root {
+  --bg: #e8ebf1;
+  --surface: #ffffff;
+  --sunken: #d8dde7;
+  --line: #c2c9d6;
+  --ink: #15171f;
+  --muted: #535b6c;
+  --good: #35c46f;
+  --warn: #ffcb2e;
+  --bad: #ff5f57;
+  --bad-text: #b3261e;
+  --accent: #ffd23f;
+  --on-accent: #15171f;
+
+  --display: 'Unbounded Variable', system-ui, sans-serif;
+  --body: 'Onest Variable', system-ui, sans-serif;
+  --radius: 14px;
+  /* Thickness of every pressable object, like the side of a box lid. */
+  --lip: 4px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #15171f;
+  --surface: #222632;
+  --sunken: #0d0f15;
+  --line: #3a4050;
+  --ink: #f2f4f9;
+  --muted: #a6aec0;
+  --bad-text: #ff8d86;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, p, ul, ol, dl, dd, fieldset { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+h1, h2 { font-family: var(--display); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem); }
+h2 { font-size: 1.05rem; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
+button:not(:disabled):not([aria-disabled='true']), label:has(input), select { cursor: pointer; }
+canvas, img, svg { display: block; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+main:focus { outline: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  z-index: 50;
+  top: 8px;
+  left: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bg);
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+/* Buttons */
+.btn {
+  --face: var(--surface);
+  --side: var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--face);
+  box-shadow: 0 var(--lip) 0 var(--side);
+  margin-bottom: var(--lip);
+  font-weight: 650;
+  line-height: 1.2;
+  user-select: none;
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out), background-color 160ms ease;
+}
+.btn:active:not(:disabled) { transform: translateY(var(--lip)); box-shadow: 0 0 0 var(--side); }
+.btn:disabled { opacity: 0.5; }
+.btn--accent { --face: var(--accent); --side: color-mix(in oklab, var(--accent) 68%, #15171f); color: var(--on-accent); }
+.btn--solid { --face: var(--ink); --side: var(--muted); color: var(--bg); }
+.btn--wide { width: 100%; max-width: 420px; }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  transition: transform 120ms var(--ease-out), background-color 160ms ease;
+}
+.icon-btn:active:not(:disabled) { transform: scale(0.92); }
+.icon-btn:disabled { opacity: 0.35; }
+.icon-btn[aria-pressed='true']:not(.is-favourite) { background: var(--accent); color: var(--on-accent); }
+.icon-btn.is-favourite { color: var(--bad); }
+
+.segmented {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 4px;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+.segmented button {
+  flex: 1 0 auto;
+  min-height: 38px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.segmented button[aria-pressed='true'] { background: var(--surface); color: var(--ink); }
+.segmented button:focus-visible { outline-offset: -3px; }
+
+.select { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+.select select {
+  min-height: 46px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.field { display: grid; gap: 6px; font-weight: 600; font-size: 0.9rem; }
+.field input:not([type='range']), .search input, .me input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.field input:focus-visible, .search input:focus-visible, .me input:focus-visible { outline: none; border-color: var(--ink); }
+input[type='range'] { width: 100%; height: 32px; accent-color: var(--accent); }
+input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--ink); }
+
+/* Dialogs, toasts, prompts */
+.dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+  animation: rise 240ms var(--ease-out);
+}
+.dialog::backdrop { background: rgb(13 15 21 / 0.6); animation: fade 200ms ease; }
+.dialog__body { display: grid; gap: 14px; padding: 28px 24px 24px; }
+
+.toasts { position: fixed; inset: calc(12px + env(safe-area-inset-top)) 0 auto; width: auto; margin: 0; padding: 0; border: 0; background: none; color: inherit; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--bg);
+  text-align: left;
+  pointer-events: auto;
+  transition: transform 300ms var(--ease-out), opacity 300ms ease;
+}
+.toast strong, .toast small { display: block; }
+@starting-style { .toast { opacity: 0; transform: translateY(-24px); } }
+
+.update {
+  position: fixed;
+  z-index: 45;
+  right: 16px;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-width: 440px;
+  margin-inline: auto;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgb(13 15 21 / 0.3);
+}
+.update p { flex: 1 0 100%; }
+.confetti { position: fixed; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(20px) scale(0.96); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.8); } 60% { transform: scale(1.06); } }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+/* Route changes: the box lid travels, everything else cross-fades. */
+::view-transition-group(cover) { animation-duration: 340ms; animation-timing-function: var(--ease-in-out); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+
+/* Reduced motion keeps colour and state changes, and drops the movement. */
+:root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before, :root[data-motion='reduced'] *::after, :root[data-motion='reduced'] ::backdrop {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0ms !important;
+}
