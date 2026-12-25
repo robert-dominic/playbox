@@ -2,12 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>tutorial</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Playbox</title>
+    <meta name="description" content="26 mini games in one box. Play offline, on your own or with a friend." />
+    <meta name="theme-color" content="#e8ebf1" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Playbox" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Pick the theme before first paint, so dark mode never flashes white.
+      try {
+        const { theme } = JSON.parse(localStorage.getItem('playbox') ?? '{}').settings ?? {}
+        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Playbox needs JavaScript to run its games.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
