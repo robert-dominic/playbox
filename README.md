@@ -2,7 +2,7 @@
 
 26 mini games in one box. Playbox is a fast, installable web app for quick games, on your own, against the computer, or with a friend on the same device. There are no accounts, ads or servers. Everything runs in the browser and works offline.
 
-**[Play it now](https://theplaybox.vercel.app/)**
+**[Play it now](https://playbox.robertbuilds.website/)**
 
 ![The Playbox hub](public/screenshots/hub-wide.png)
 
